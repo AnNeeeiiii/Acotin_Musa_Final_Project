@@ -2,16 +2,46 @@
 /**
  * admin/admin.php
  * Admin shell: header bar, left tab sidebar, and the content_frame iframe.
- * Only logged-in users may see this page.
+ * Only logged-in users may see this page. The sidebar only lists the pages
+ * the user's type may open (canOpen() in config/auth.php).
  */
-session_start();
-
-if (!isset($_SESSION['user_id'])) {
-    header('Location: ../login.php');
-    exit;
-}
+require_once __DIR__ . '/../config/auth.php';   // session check + page access
 
 $fullName = $_SESSION['full_name'] ?? 'User';
+$userType = $_SESSION['role'] ?? '';
+
+// Sidebar: section => [link text => page]
+$menu = [
+    'Main' => [
+        'Home' => 'admin/home.php',
+    ],
+    'Employees' => [
+        'Employee Registration' => 'employees/employee_registration.php',
+        'Employee Report'       => 'employees/employee_report.php',
+    ],
+    'Payroll' => [
+        'Payroll'        => 'payroll/payroll.php',
+        'Payroll Report' => 'payroll/payroll_report.php',
+    ],
+    'Point of Sale' => [
+        'POS'              => 'pos/pos.php',
+        'POS Sales Report' => 'pos/pos_sales_report.php',
+    ],
+    'Users' => [
+        'User Account'        => 'users/user_account.php',
+        'User Account Report' => 'users/user_account_report.php',
+    ],
+];
+
+// Keep only the links this user type may open, and drop sections left empty
+foreach ($menu as $section => $links) {
+    $menu[$section] = array_filter($links, function ($page) use ($userType) {
+        return canOpen($page, $userType);
+    });
+    if (empty($menu[$section])) {
+        unset($menu[$section]);
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -49,34 +79,15 @@ $fullName = $_SESSION['full_name'] ?? 'User';
 
         <!-- Left tab sidebar: every link opens inside content_frame -->
         <nav class="sidebar" id="sidebar">
-            <p class="nav-section">Main</p>
-            <ul class="nav-list">
-                <li><a href="home.php" target="content_frame" class="nav-link active">Home</a></li>
-            </ul>
-
-            <p class="nav-section">Employees</p>
-            <ul class="nav-list">
-                <li><a href="../employees/employee_registration.php" target="content_frame" class="nav-link">Employee Registration</a></li>
-                <li><a href="../employees/employee_report.php" target="content_frame" class="nav-link">Employee Report</a></li>
-            </ul>
-
-            <p class="nav-section">Payroll</p>
-            <ul class="nav-list">
-                <li><a href="../payroll/payroll.php" target="content_frame" class="nav-link">Payroll</a></li>
-                <li><a href="../payroll/payroll_report.php" target="content_frame" class="nav-link">Payroll Report</a></li>
-            </ul>
-
-            <p class="nav-section">Point of Sale</p>
-            <ul class="nav-list">
-                <li><a href="../pos/pos.php" target="content_frame" class="nav-link">POS</a></li>
-                <li><a href="../pos/pos_sales_report.php" target="content_frame" class="nav-link">POS Sales Report</a></li>
-            </ul>
-
-            <p class="nav-section">Users</p>
-            <ul class="nav-list">
-                <li><a href="../users/user_account.php" target="content_frame" class="nav-link">User Account</a></li>
-                <li><a href="../users/user_account_report.php" target="content_frame" class="nav-link">User Account Report</a></li>
-            </ul>
+            <?php foreach ($menu as $section => $links): ?>
+                <p class="nav-section"><?= htmlspecialchars($section) ?></p>
+                <ul class="nav-list">
+                    <?php foreach ($links as $label => $page): ?>
+                        <li><a href="../<?= htmlspecialchars($page) ?>" target="content_frame"
+                               class="nav-link<?= $page === 'admin/home.php' ? ' active' : '' ?>"><?= htmlspecialchars($label) ?></a></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endforeach; ?>
         </nav>
 
         <!-- Main content: every module loads here -->
