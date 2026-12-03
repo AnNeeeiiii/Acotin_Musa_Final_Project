@@ -2151,7 +2151,62 @@ body {
     }
 }
 
-/* 21. Responsive (narrow iframe or small screens)
+/* 21. Access denied page (config/auth.php)
+   ========================================================================== */
+.access-denied {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.access-card {
+    width: 100%;
+    max-width: 460px;
+    margin: 0;
+    text-align: center;
+    border-top-color: var(--color-gold);
+}
+.access-card .card-body {
+    padding: var(--space-10) var(--space-8);
+}
+.access-card h1 {
+    margin-bottom: var(--space-3);
+    color: var(--color-maroon);
+}
+.access-card p {
+    margin-bottom: var(--space-3);
+}
+.access-card .btn {
+    margin-top: var(--space-3);
+}
+.access-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--space-4);
+    color: #ffffff;
+    background: var(--gradient-maroon);
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px var(--color-gold-soft), var(--shadow-md);
+}
+.access-icon svg {
+    width: 30px;
+    height: 30px;
+}
+@media (max-width: 360px) {
+    .access-card .card-body {
+        padding: var(--space-6) var(--space-3);
+    }
+    .access-card .btn {
+        width: 100%;
+        min-width: 0;
+        padding: 0 var(--space-2);
+    }
+}
+
+/* 22. Responsive (narrow iframe or small screens)
    ========================================================================== */
 @media (max-width: 900px) {
     .filter-row {
